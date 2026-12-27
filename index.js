@@ -2,7 +2,7 @@ const EXTENSION_ID='sleepy_archive';
 const STYLE_ID='sleepy-archive-theme-style';
 const THEMES=[
 {id:'rainbow-bright',name:'Rainbow Bright',label:'Радужный · яркий',file:'sleepy_regex_rainbow_bright.json',colors:['#ff4f91','#ffb347','#56c9b5']},
-{id:'rainbow',name:'Rainbow',label:'Радужный',file:'sleepy_regex_rainbow.json',colors:['#ff3d7f','#00b4d8','#ffb000']},
+{id:'rainbow-alt',name:'Rainbow Bright v2',label:'Радужный · альтернативный вариант',file:'sleepy_regex_rainbow.json',colors:['#ff3d7f','#00b4d8','#ffb000']},
 {id:'rainbow-pastel',name:'Rainbow Pastel',label:'Радужный · пастельный',file:'sleepy_regex_rainbow_pastel.json',colors:['#e9a9c6','#b8a7e8','#9bd4d2']},
 {id:'palette-dark',name:'Palette Dark',label:'Палитра · тёмная',file:'sleepy_regex_palette_dark.json',colors:['#a98ad8','#65508e','#292238']},
 {id:'palette-light',name:'Palette Light',label:'Палитра · светлая',file:'sleepy_regex_palette_light.json',colors:['#b69be8','#eee5fa','#fffaff']},
