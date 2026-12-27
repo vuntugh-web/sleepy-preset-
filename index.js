@@ -47,7 +47,7 @@ async function loadPack(theme){
 function extractStyles(scripts){
  const styles=[];
  for(const script of scripts){
-  const matches=String(script.replaceString||'').matchAll(/<style\\b[^>]*>([\\s\\S]*?)<\\/style>/gi);
+  const matches=String(script.replaceString||'').matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi);
   for(const match of matches){const css=match[1].trim();if(css&&!styles.includes(css))styles.push(css);}
  }
  return styles.join('\\n');
