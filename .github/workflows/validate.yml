@@ -1,0 +1,21 @@
+name: Validate Sleepy Archive
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check extension JavaScript syntax
+        run: node --check --input-type=module < index.js
+      - name: Validate original Regex exports
+        run: |
+          for file in data/*.json; do
+            node -e 'const fs=require("fs"); const value=JSON.parse(fs.readFileSync(process.argv[1], "utf8")); if (!Array.isArray(value) || value.length !== 19) process.exit(1);' "$file"
+          done
