@@ -108,10 +108,9 @@ function removeTheme() {
  document.getElementById(STYLE_ID)?.remove();
  delete document.documentElement.dataset.sleepyArchiveTheme;
 }
-async function applyTheme(themeId, quiet=false) {
- const theme = getTheme(themeId);
- if (!theme) throw new Error('Оформление не найдено.');
- const scripts = await loadPack(theme);
+let selectionRequest = 0;
+
+function installThemeStyles(theme, scripts) {
  const css = extractStyles(scripts);
  if (!css) throw new Error('В выбранном наборе не найден CSS оформления.');
  const previous = state.activeTheme;
@@ -124,8 +123,61 @@ async function applyTheme(themeId, quiet=false) {
  document.documentElement.dataset.sleepyArchiveTheme = theme.id;
  if (previous && previous !== theme.id) state.previousTheme = previous;
  state.activeTheme = theme.id;
+}
+
+async function applySelection(themeId, quiet=false, includeRegex=true) {
+ const request = ++selectionRequest;
+ const theme = getTheme(themeId);
+ if (!theme) throw new Error('Оформление или Regex-набор не найден.');
+ const scripts = await loadPack(theme);
+ if (request !== selectionRequest) return false;
+
+ let imported = null;
+ let conflicts = 0;
+ if (includeRegex) {
+  if (context.extensionSettings.disabledExtensions?.includes('regex')) {
+   throw new Error('Встроенное расширение Regex в SillyTavern отключено. Включи его в панели Extensions.');
+  }
+  conflicts = findConflicts(scripts);
+  imported = scripts.map(script => ({
+   ...script,
+   id:makeId(),
+   scriptName:'[Sleepy Archive] ' + (script.scriptName || 'Regex script'),
+   disabled:false,
+   trimStrings:Array.isArray(script.trimStrings) ? [...script.trimStrings] : [],
+   placement:Array.isArray(script.placement) ? [...script.placement] : []
+  }));
+ }
+
+ // All resources are loaded and validated before replacing the current selection.
+ if (request !== selectionRequest) return false;
+ installThemeStyles(theme, scripts);
+ if (includeRegex) {
+  removeInjectedRegex();
+  getGlobalRegexScripts().push(...imported);
+  state.injectedIds = imported.map(script => script.id);
+  state.selectedRegex = themeId;
+  state.regexEnabled = true;
+ }
  save();
- if (!quiet) notify('success', 'Оформление «' + theme.name + '» применено.');
+
+ if (includeRegex) await context.reloadCurrentChat?.();
+ if (!quiet) {
+  if (includeRegex) {
+   const suffix = conflicts ? ' Совпадающих с пользовательскими правилами: ' + conflicts + '.' : '';
+   notify(conflicts ? 'warning' : 'success', 'Оформление и набор «' + theme.name + '» применены: ' + imported.length + ' правил.' + suffix);
+  } else {
+   notify('success', 'Оформление «' + theme.name + '» применено.');
+  }
+ }
+ return true;
+}
+
+async function applyTheme(themeId, quiet=false) {
+ return applySelection(themeId, quiet, true);
+}
+async function applyRegexPack(themeId, quiet=false) {
+ return applySelection(themeId, quiet, true);
 }
 function getGlobalRegexScripts() {
  const scripts = context?.extensionSettings?.regex;
@@ -147,32 +199,7 @@ function findConflicts(scripts) {
  const keys = new Set(external.map(script => String(script.findRegex || '').trim()).filter(Boolean));
  return scripts.filter(script => keys.has(String(script.findRegex || '').trim())).length;
 }
-async function applyRegexPack(themeId, quiet=false) {
- const theme = getTheme(themeId);
- if (!theme) throw new Error('Сначала выбери набор Regex.');
- if (context.extensionSettings.disabledExtensions?.includes('regex')) {
-  throw new Error('Встроенное расширение Regex в SillyTavern отключено. Включи его в панели Extensions.');
- }
- const original = await loadPack(theme);
- const conflicts = findConflicts(original);
- const imported = original.map(script => ({
-  ...script, id:makeId(), scriptName:'[Sleepy Archive] ' + (script.scriptName || 'Regex script'),
-  disabled:false, trimStrings:Array.isArray(script.trimStrings) ? [...script.trimStrings] : [],
-  placement:Array.isArray(script.placement) ? [...script.placement] : []
- }));
- // Replace only after the new pack has loaded and passed validation.
- removeInjectedRegex();
- getGlobalRegexScripts().push(...imported);
- state.injectedIds = imported.map(script => script.id);
- state.selectedRegex = themeId;
- state.regexEnabled = true;
- save();
- await context.reloadCurrentChat?.();
- if (!quiet) {
-  const suffix = conflicts ? ' Совпадающих с пользовательскими правилами: ' + conflicts + '.' : '';
-  notify(conflicts ? 'warning' : 'success', 'Набор «' + theme.name + '» включён: ' + imported.length + ' правил.' + suffix);
- }
-}
+
 async function disableRegex(quiet=false) {
  removeInjectedRegex();
  state.regexEnabled = false;
@@ -183,18 +210,19 @@ async function disableRegex(quiet=false) {
 function restoreSavedState() {
  getState();
  if (!runtimeEnabled) return;
- if (state.activeTheme) {
-  applyTheme(state.activeTheme, true).catch(error => {
-   state.activeTheme = null; save();
-   notify('error', 'Не удалось восстановить оформление: ' + error.message);
-  });
- }
- if (state.regexEnabled && state.selectedRegex) {
-  applyRegexPack(state.selectedRegex, true).catch(error => {
-   state.regexEnabled = false; state.injectedIds = []; save();
-   notify('error', 'Не удалось восстановить Regex: ' + error.message);
-  });
- }
+ const themeId = state.regexEnabled && state.selectedRegex ? state.selectedRegex : state.activeTheme;
+ if (!themeId) return;
+ const includeRegex = !!(state.regexEnabled && state.selectedRegex);
+ applySelection(themeId, true, includeRegex).catch(error => {
+  if (includeRegex) {
+   state.regexEnabled = false;
+   state.injectedIds = [];
+  } else {
+   state.activeTheme = null;
+  }
+  save();
+  notify('error', 'Не удалось восстановить выбранное оформление: ' + error.message);
+ });
 }
 
 // Removes only recognized Sleepy service metadata from the prompt copy.
@@ -277,7 +305,7 @@ function renderLibrary() {
  });
  list.querySelectorAll('[data-theme]').forEach(button => button.addEventListener('click', async () => {
   button.disabled = true;
-  try { await applyTheme(button.dataset.theme); renderLibrary(); await showPreview(button.dataset.theme); }
+  try { await applySelection(button.dataset.theme, false, true); renderLibrary(); renderRegexOptions(); await showPreview(button.dataset.theme); }
   catch (error) { notify('error', error.message); }
   finally { button.disabled = false; }
  }));
@@ -313,7 +341,7 @@ function openModal() {
   const id = modal.querySelector('#sa-regex-select').value;
   if (!id) { notify('warning', 'Сначала выбери Regex-набор.'); return; }
   const button = modal.querySelector('#sa-regex-enable'); button.disabled = true;
-  try { await applyRegexPack(id); renderRegexOptions(); }
+  try { await applySelection(id, false, true); renderRegexOptions(); renderLibrary(); }
   catch (error) { notify('error', error.message); }
   finally { button.disabled = false; }
  });
