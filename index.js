@@ -14,14 +14,6 @@ const THEMES = [
  {id:'original-violet',name:'Original Violet',label:'Оригинальный фиолетовый',file:'sleepy_regex_original_violet.json',colors:['#9c78d4','#51406e','#211a2d']},
  {id:'mono-dark',name:'Mono Dark',label:'Монохром · тёмный',file:'sleepy_regex_mono_dark.json',colors:['#b7b2c4','#77727f','#24232a']},
  {id:'mono-light',name:'Mono Light',label:'Монохром · светлый',file:'sleepy_regex_mono_light.json',colors:['#aaa4b5','#e9e7ed','#ffffff']}
- {id:'forest-dark-new',name:'Forest Dark · New',label:'Лес · тёмный · новый вариант',file:'sleepy_regex_forest_dark_new.json',colors:['#c49a6c','#8a9c62','#28352c']},
- {id:'forest-light-new',name:'Forest Light · New',label:'Лес · светлый · новый вариант',file:'sleepy_regex_forest_light_new.json',colors:['#9a805a','#9aa97b','#f0f1e6']},
- {id:'light-lilac-new',name:'Light Lilac · New',label:'Светлая сирень · новый вариант',file:'sleepy_regex_light_lilac_new.json',colors:['#b69ae2','#e9def8','#fffaff']},
- {id:'mono-dark-new',name:'Mono Dark · New',label:'Монохром · тёмный · новый вариант',file:'sleepy_regex_mono_dark_new.json',colors:['#b7b2c4','#77727f','#24232a']},
- {id:'mono-light-new',name:'Mono Light · New',label:'Монохром · светлый · новый вариант',file:'sleepy_regex_mono_light_new.json',colors:['#aaa4b5','#e9e7ed','#ffffff']},
- {id:'palette-vintage-new',name:'Palette Vintage',label:'Винтажная палитра',file:'sleepy_regex_palette_vintage_new.json',colors:['#c49a6c','#8a9c62','#f3e6cf']},
- {id:'rainbow-bright-new',name:'Rainbow Bright · New',label:'Радужный · яркий · новый вариант',file:'sleepy_regex_rainbow_bright_new.json',colors:['#ff4f91','#ffb347','#56c9b5']},
- {id:'rainbow-pastel-new',name:'Rainbow Pastel · New',label:'Радужный · пастельный · новый вариант',file:'sleepy_regex_rainbow_pastel_new.json',colors:['#e9a9c6','#b8a7e8','#9bd4d2']},
 ];
 
 const DEFAULTS = {
