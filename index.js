@@ -189,7 +189,8 @@ function openModal(){
  modal.querySelector('#sa-regex-disable').addEventListener('click',async()=>{try{await disableRegex();renderRegexOptions();}catch(e){notify('error',e.message);}});
  modal.querySelector('#sa-clear-theme').addEventListener('click',()=>{state.activeTheme=null;removeTheme();save();renderLibrary();notify('info','Оформление сброшено');});
  modal.querySelector('#sa-restore-theme').addEventListener('click',async()=>{if(!state.previousTheme){notify('info','Предыдущее оформление ещё не сохранено');return;}const old=state.activeTheme;try{await applyTheme(state.previousTheme);state.previousTheme=old;save();renderLibrary();}catch(e){notify('error',e.message);}});
- modal.querySelector('#sa-telegram').addEventListener('click',openTelegram);\n renderLibrary();renderRegexOptions();if(state.activeTheme)showPreview(state.activeTheme);
+ modal.querySelector('#sa-telegram').addEventListener('click',openTelegram);
+ renderLibrary();renderRegexOptions();if(state.activeTheme)showPreview(state.activeTheme);
  modal.addEventListener('cancel',e=>{e.preventDefault();closeModal();});modal.showModal();
 }
 function installButton(){
