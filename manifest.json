@@ -1,0 +1,17 @@
+{
+  "display_name": "Sleepy Archive",
+  "loading_order": 90,
+  "requires": [],
+  "optional": [],
+  "js": "index.js",
+  "css": "style.css",
+  "author": "vuntugh-web",
+  "version": "1.0.0",
+  "homePage": "https://github.com/vuntugh-web/sleepy-preset-",
+  "auto_update": true,
+  "hooks": {
+    "activate": "init",
+    "enable": "enable",
+    "disable": "disable"
+  }
+}
