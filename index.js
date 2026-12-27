@@ -49,7 +49,7 @@ function stripSleepyServiceBlocks(value){
   /<tarot_scene_image\b[^>]*>[\s\S]*?<\/tarot_scene_image\s*>/gi,
   /\[TAROT:[\s\S]*?\[\/TAROT\]/gi,
   /\[MANGA:[\s\S]*?\[\/MANGA\]/gi,
-  /^\s*\[(?:INFO|INFO_EN|MINI_INFO|READERS|CLOCK)(?::[^\]\r\n]*)?\]\s*$/gim
+  /^\s*\[(?:INFO|INFO_EN|MINI_INFO|READERS|CLOCK)[^\]\r\n]*\][^\r\n]*$/gim
  ];
  for(const pattern of patterns) text=text.replace(pattern,'');
  return text.replace(/\n[ \t]*\n(?:[ \t]*\n)+/g,'\n\n').trim();
