@@ -14,7 +14,7 @@ const THEMES=[
 {id:'mono-light',name:'Mono Light',label:'Монохром · светлый',file:'sleepy_regex_mono_light.json',colors:['#aaa4b5','#e9e7ed','#ffffff']},
 {id:'nyan-cat',name:'Nyan Cat',label:'Специальная тема',file:'sleepy_regex_nyan_cat.json',colors:['#ff9fcb','#9d9cff','#8fe6e1']}
 ];
-const DEFAULTS={activeTheme:null,previousTheme:null,selectedRegex:null,regexEnabled:false,injectedIds:[],contextCleanerEnabled:true,contextCleanerAge:10,telegramUrl:'',version:2};
+const DEFAULTS={activeTheme:null,previousTheme:null,selectedRegex:null,regexEnabled:false,injectedIds:[],contextCleanerEnabled:true,contextCleanerAge:10,telegramUrl:'https://t.me/katsuhosleep',version:2};
 let context=null,state=null,modal=null,previewFrame=null,runtimeEnabled=true;
 const assetCache=new Map();
 
