@@ -6,7 +6,7 @@
   "js": "index.js",
   "css": "style.css",
   "author": "vuntugh-web",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "homePage": "https://github.com/vuntugh-web/sleepy-preset-",
   "auto_update": true,
   "hooks": {
