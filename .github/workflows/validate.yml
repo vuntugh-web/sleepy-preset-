@@ -14,8 +14,30 @@ jobs:
           node-version: 20
       - name: Check extension JavaScript syntax
         run: node --check --input-type=module < index.js
-      - name: Validate original Regex exports
+      - name: Validate Regex packs and patterns
         run: |
-          for file in data/*.json; do
-            node -e 'const fs=require("fs"); const value=JSON.parse(fs.readFileSync(process.argv[1], "utf8")); if (!Array.isArray(value) || value.length !== 19) process.exit(1);' "$file"
-          done
+          node <<'NODE'
+          const fs = require('fs');
+          const path = require('path');
+          for (const file of fs.readdirSync('data').filter(name => name.endsWith('.json'))) {
+            const fullPath = path.join('data', file);
+            const scripts = JSON.parse(fs.readFileSync(fullPath, 'utf8'));
+            if (!Array.isArray(scripts) || scripts.length === 0) throw new Error(file + ': expected a non-empty array');
+            const ids = new Set();
+            scripts.forEach((script, index) => {
+              if (!script || typeof script.findRegex !== 'string' || typeof script.replaceString !== 'string') {
+                throw new Error(file + ': invalid rule at index ' + index);
+              }
+              const source = script.findRegex.trim();
+              if (source.startsWith('/') && source.lastIndexOf('/') > 0) {
+                const end = source.lastIndexOf('/');
+                new RegExp(source.slice(1, end), source.slice(end + 1));
+              } else {
+                new RegExp(source);
+              }
+              if (script.id && ids.has(script.id)) throw new Error(file + ': duplicate rule id ' + script.id);
+              if (script.id) ids.add(script.id);
+            });
+            console.log('Validated ' + file + ' (' + scripts.length + ' rules)');
+          }
+          NODE
