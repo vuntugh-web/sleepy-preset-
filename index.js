@@ -133,7 +133,7 @@ function installThemeStyles(theme, scripts) {
  state.activeTheme = theme.id;
 }
 
-async function applySelection(themeId, quiet=false, includeRegex=true) {
+async function applySelection(themeId, quiet=false, includeRegex=true, reloadChat=true) {
  const request = ++selectionRequest;
  const theme = getTheme(themeId);
  if (!theme) throw new Error('Оформление или Regex-набор не найден.');
@@ -170,7 +170,8 @@ async function applySelection(themeId, quiet=false, includeRegex=true) {
  }
  save();
 
- if (includeRegex) await context.reloadCurrentChat?.();
+ // Startup restoration must not reload or redirect the active chat.
+  if (includeRegex && reloadChat) await context.reloadCurrentChat?.();
  if (!quiet) {
   if (includeRegex) {
    const suffix = conflicts ? ' Совпадающих с пользовательскими правилами: ' + conflicts + '.' : '';
@@ -229,7 +230,7 @@ function restoreSavedState() {
  const themeId = state.regexEnabled && state.selectedRegex ? state.selectedRegex : state.activeTheme;
  if (!themeId) return;
  const includeRegex = !!(state.regexEnabled && state.selectedRegex);
- applySelection(themeId, true, includeRegex).catch(error => {
+ applySelection(themeId, true, includeRegex, false).catch(error => {
   if (includeRegex) {
    state.regexEnabled = false;
    state.injectedIds = [];
