@@ -309,17 +309,57 @@ function openTelegram() {
  }
  window.open(url, '_blank', 'noopener,noreferrer');
 }
+function getThemeColorGroup(theme) {
+ if (theme.id.startsWith('rainbow')) return 'Радужные';
+ if (theme.id.startsWith('forest')) return 'Зелёные';
+ if (theme.id.startsWith('light-lilac') || theme.id === 'original-violet') return 'Сиреневые и фиолетовые';
+ if (theme.id.startsWith('mono')) return 'Монохромные';
+ if (theme.id.startsWith('palette-vintage')) return 'Природные и винтажные';
+ if (theme.id.startsWith('palette')) return 'Розовые и красные';
+ return 'Другие';
+}
+function getThemeMode(theme) {
+ if (theme.id.includes('dark')) return 'Тёмная';
+ if (theme.id.includes('light') || theme.id.includes('pastel')) return 'Светлая';
+ if (theme.id.includes('bright')) return 'Яркая';
+ if (theme.id.includes('vintage')) return 'Светлая';
+ return 'Смешанная';
+}
 function renderLibrary() {
  const activeLabel = modal.querySelector('#sa-active-theme');
  if (activeLabel) activeLabel.textContent = getTheme(state.activeTheme)?.name || 'Не выбрано';
  const list = modal.querySelector('#sa-theme-list');
+ const colorFilter = modal.querySelector('#sa-theme-color');
+ const modeFilter = modal.querySelector('#sa-theme-mode');
+ const colorValue = colorFilter?.value || 'all';
+ const modeValue = modeFilter?.value || 'all';
  list.innerHTML = '';
- THEMES.forEach(theme => {
-  const card = document.createElement('article');
-  card.className = 'sa-theme-card';
-  card.innerHTML = '<div class="sa-swatch">' + theme.colors.map(color => '<i style="background:'+color+'"></i>').join('') + '</div><div class="sa-theme-info"><strong>'+esc(theme.name)+'</strong><small>'+esc(theme.label)+'</small></div><button type="button" class="sa-apply" data-theme="'+theme.id+'">'+(state.activeTheme===theme.id?'Активно':'Применить')+'</button><button type="button" class="sa-preview-btn" data-preview="'+theme.id+'">Просмотр</button>';
-  list.appendChild(card);
+ const groups = new Map();
+ const order = ['Розовые и красные','Зелёные','Сиреневые и фиолетовые','Монохромные','Природные и винтажные','Радужные','Другие'];
+ const filtered = THEMES.filter(theme =>
+  (colorValue === 'all' || getThemeColorGroup(theme) === colorValue) &&
+  (modeValue === 'all' || getThemeMode(theme) === modeValue)
+ );
+ filtered.forEach(theme => {
+  const group = getThemeColorGroup(theme);
+  if (!groups.has(group)) groups.set(group, []);
+  groups.get(group).push(theme);
  });
+ order.forEach(group => {
+  const themes = groups.get(group);
+  if (!themes?.length) return;
+  const heading = document.createElement('div');
+  heading.className = 'sa-theme-group-title';
+  heading.textContent = group;
+  list.appendChild(heading);
+  themes.forEach(theme => {
+   const card = document.createElement('article');
+   card.className = 'sa-theme-card';
+   card.innerHTML = '<div class="sa-swatch">' + theme.colors.map(color => '<i style="background:'+color+'"></i>').join('') + '</div><div class="sa-theme-info"><strong>'+esc(theme.name)+'</strong><small>'+esc(theme.label)+' · '+getThemeMode(theme).toLowerCase()+'</small></div><button type="button" class="sa-apply" data-theme="'+theme.id+'">'+(state.activeTheme===theme.id?'Активно':'Применить')+'</button><button type="button" class="sa-preview-btn" data-preview="'+theme.id+'">Просмотр</button>';
+   list.appendChild(card);
+  });
+ });
+ if (!filtered.length) list.innerHTML = '<p class="sa-empty">По этим фильтрам тем не найдено.</p>';
  list.querySelectorAll('[data-theme]').forEach(button => button.addEventListener('click', async () => {
   button.disabled = true;
   try { await applySelection(button.dataset.theme, false, true); renderLibrary(); renderRegexOptions(); await showPreview(button.dataset.theme); }
@@ -349,9 +389,16 @@ function openModal() {
  modal = document.createElement('dialog');
  modal.id = 'sleepy-archive-dialog';
  modal.className = 'sa-dialog';
- modal.innerHTML = '<div class="sa-shell"><header class="sa-header"><div class="sa-brand"><span class="sa-kicker">SLEEPY PRESET · EXTENSION</span><h2>Sleepy Archive</h2><p>Библиотека оформлений и инструменты контекста</p></div><div class="sa-header-actions"><button type="button" class="sa-telegram-button" id="sa-telegram">Telegram</button><button type="button" class="sa-close" aria-label="Закрыть">×</button></div></header><div class="sa-dashboard"><article class="sa-info-card"><span class="sa-card-label">ВЕРСИЯ</span><strong>Sleepy Archive 1.2.1</strong><small>Менеджер оформлений и Regex</small></article><article class="sa-info-card"><span class="sa-card-label">АКТИВНОЕ ОФОРМЛЕНИЕ</span><strong id="sa-active-theme">'+esc(getTheme(state.activeTheme)?.name || 'Не выбрано')+'</strong><small>Библиотека тем</small></article><article class="sa-info-card"><span class="sa-card-label">CONTEXT CLEANER</span><strong id="sa-cleaner-summary"></strong><small>Очистка служебных блоков в контексте</small></article></div><nav class="sa-tabs"><button type="button" data-sa-tab="library" class="active">Оформления</button><button type="button" data-sa-tab="regex">Regex</button><button type="button" data-sa-tab="cleaner">Context Cleaner</button><button type="button" data-sa-tab="guide">Инструкция</button></nav><section data-sa-view="library" class="sa-view"><div class="sa-library-layout"><div><div class="sa-section-head"><b>Коллекция оформлений</b><small>Выбери тему для сообщений и примени её</small></div><div id="sa-theme-list" class="sa-theme-list"></div></div><aside class="sa-preview"><div class="sa-section-head"><b>Предпросмотр</b><small>История чата не изменяется</small></div><iframe title="Предпросмотр оформления" sandbox="" id="sa-preview-frame"></iframe></aside></div><div class="sa-bottom-actions"><button type="button" id="sa-restore-theme">Вернуть предыдущее</button><button type="button" id="sa-clear-theme">Сбросить оформление</button></div></section><section data-sa-view="regex" class="sa-view" hidden><div class="sa-section-head"><b>Менеджер Regex</b><small>Одновременно активен один набор Sleepy Archive</small></div><label class="sa-label" for="sa-regex-select">Набор оформления</label><select id="sa-regex-select"></select><div class="sa-regex-actions"><button type="button" id="sa-regex-enable" class="sa-primary">Применить набор</button><button type="button" id="sa-regex-disable">Отключить Sleepy Regex</button></div><p id="sa-regex-state" class="sa-status"></p><p class="sa-hint">Перед импортом расширение проверяет JSON и синтаксис регулярных выражений. При совпадениях с пользовательскими Regex появится предупреждение. Удаляются только правила, добавленные Sleepy Archive.</p></section><section data-sa-view="cleaner" class="sa-view" hidden><div class="sa-cleaner-panel"><div class="sa-section-head"><b>Очистка контекста</b><small>Управление служебными блоками Sleepy, которые не должны занимать контекст модели</small></div><label class="sa-toggle-row"><span><strong>Включить Context Cleaner</strong><small>Видимая история переписки не изменяется.</small></span><input id="sa-cleaner-enabled" type="checkbox"></label><div class="sa-cleaner-setting"><label for="sa-cleaner-age">Последние сообщения без очистки</label><input id="sa-cleaner-age" type="number" min="1" max="100" step="1"><small id="sa-cleaner-age-value"></small></div><p id="sa-cleaner-state" class="sa-status"></p><div class="sa-cleaner-note"><b>Что удаляется из контекста</b><p>Служебные блоки THINK, INFO, MINI_INFO, READERS, CLOCK, COMMENTS, TAROT и MANGA в более старых сообщениях.</p><p>Обычный текст ролевой переписки сохраняется. Очистка применяется к копии истории, которую получает генерация, а не к сохранённым сообщениям.</p></div><button type="button" id="sa-cleaner-save" class="sa-primary">Сохранить настройки</button></div></section><section data-sa-view="guide" class="sa-view" hidden><div class="sa-guide"><div class="sa-section-head"><b>Инструкция</b><small>Установка и настройка Sleepy Archive</small></div><article class="sa-guide-card"><span class="sa-step">01</span><div><h3>Включи встроенный Regex</h3><p>Открой SillyTavern → Extensions и убедись, что системное расширение Regex включено.</p></div></article><article class="sa-guide-card"><span class="sa-step">02</span><div><h3>Выбери оформление</h3><p>В библиотеке можно применить тему для оформления служебных блоков и посмотреть её в изолированном предпросмотре.</p></div></article><article class="sa-guide-card"><span class="sa-step">03</span><div><h3>Настрой Regex</h3><p>Выбери набор и нажми «Применить набор». Для отключения нажми «Отключить Sleepy Regex». Другие пользовательские правила сохраняются.</p></div></article><article class="sa-guide-card"><span class="sa-step">04</span><div><h3>Настрой Context Cleaner</h3><p>Во вкладке Context Cleaner можно включить или отключить очистку и выбрать, сколько последних сообщений оставлять без обработки.</p></div></article></div></section><footer class="sa-footer"><span>SLEEPY ARCHIVE · 1.2.1</span><span>Настройки сохраняются локально</span></footer></div>';
+ modal.innerHTML = '<div class="sa-shell"><header class="sa-header"><div class="sa-brand"><span class="sa-kicker">SLEEPY PRESET · EXTENSION</span><h2>Sleepy Archive</h2><p>Библиотека оформлений и инструменты контекста</p></div><div class="sa-header-actions"><button type="button" class="sa-telegram-button" id="sa-telegram">Telegram</button><button type="button" class="sa-close" aria-label="Закрыть">×</button></div></header><div class="sa-dashboard"><article class="sa-info-card"><span class="sa-card-label">ВЕРСИЯ</span><strong>Sleepy Archive 1.2.1</strong><small>Менеджер оформлений и Regex</small></article><article class="sa-info-card"><span class="sa-card-label">АКТИВНОЕ ОФОРМЛЕНИЕ</span><strong id="sa-active-theme">'+esc(getTheme(state.activeTheme)?.name || 'Не выбрано')+'</strong><small>Библиотека тем</small></article><article class="sa-info-card"><span class="sa-card-label">CONTEXT CLEANER</span><strong id="sa-cleaner-summary"></strong><small>Очистка служебных блоков в контексте</small></article></div><nav class="sa-tabs"><button type="button" data-sa-tab="library" class="active">Оформления</button><button type="button" data-sa-tab="regex">Regex</button><button type="button" data-sa-tab="cleaner">Context Cleaner</button><button type="button" data-sa-tab="guide">Инструкция</button></nav><section data-sa-view="library" class="sa-view"><div class="sa-library-layout"><div><div class="sa-section-head"><b>Коллекция оформлений</b><small>Фильтруй темы по цвету и типу палитры</small></div><div class="sa-theme-filters"><label><span>Цветовая группа</span><select id="sa-theme-color"><option value="all">Все цвета</option><option>Розовые и красные</option><option>Зелёные</option><option>Сиреневые и фиолетовые</option><option>Монохромные</option><option>Природные и винтажные</option><option>Радужные</option></select></label><label><span>Освещение</span><select id="sa-theme-mode"><option value="all">Любая тема</option><option>Тёмная</option><option>Светлая</option><option>Яркая</option><option>Смешанная</option></select></label><button type="button" id="sa-theme-reset">Сбросить</button></div><div id="sa-theme-list" class="sa-theme-list"></div></div><aside class="sa-preview"><div class="sa-section-head"><b>Предпросмотр</b><small>История чата не изменяется</small></div><iframe title="Предпросмотр оформления" sandbox="" id="sa-preview-frame"></iframe></aside></div><div class="sa-bottom-actions"><button type="button" id="sa-restore-theme">Вернуть предыдущее</button><button type="button" id="sa-clear-theme">Сбросить оформление</button></div></section><section data-sa-view="regex" class="sa-view" hidden><div class="sa-section-head"><b>Менеджер Regex</b><small>Одновременно активен один набор Sleepy Archive</small></div><label class="sa-label" for="sa-regex-select">Набор оформления</label><select id="sa-regex-select"></select><div class="sa-regex-actions"><button type="button" id="sa-regex-enable" class="sa-primary">Применить набор</button><button type="button" id="sa-regex-disable">Отключить Sleepy Regex</button></div><p id="sa-regex-state" class="sa-status"></p><p class="sa-hint">Перед импортом расширение проверяет JSON и синтаксис регулярных выражений. При совпадениях с пользовательскими Regex появится предупреждение. Удаляются только правила, добавленные Sleepy Archive.</p></section><section data-sa-view="cleaner" class="sa-view" hidden><div class="sa-cleaner-panel"><div class="sa-section-head"><b>Очистка контекста</b><small>Управление служебными блоками Sleepy, которые не должны занимать контекст модели</small></div><label class="sa-toggle-row"><span><strong>Включить Context Cleaner</strong><small>Видимая история переписки не изменяется.</small></span><input id="sa-cleaner-enabled" type="checkbox"></label><div class="sa-cleaner-setting"><label for="sa-cleaner-age">Последние сообщения без очистки</label><input id="sa-cleaner-age" type="number" min="1" max="100" step="1"><small id="sa-cleaner-age-value"></small></div><p id="sa-cleaner-state" class="sa-status"></p><div class="sa-cleaner-note"><b>Что удаляется из контекста</b><p>Служебные блоки THINK, INFO, MINI_INFO, READERS, CLOCK, COMMENTS, TAROT и MANGA в более старых сообщениях.</p><p>Обычный текст ролевой переписки сохраняется. Очистка применяется к копии истории, которую получает генерация, а не к сохранённым сообщениям.</p></div><button type="button" id="sa-cleaner-save" class="sa-primary">Сохранить настройки</button></div></section><section data-sa-view="guide" class="sa-view" hidden><div class="sa-guide"><div class="sa-section-head"><b>Инструкция</b><small>Установка и настройка Sleepy Archive</small></div><article class="sa-guide-card"><span class="sa-step">01</span><div><h3>Включи встроенный Regex</h3><p>Открой SillyTavern → Extensions и убедись, что системное расширение Regex включено.</p></div></article><article class="sa-guide-card"><span class="sa-step">02</span><div><h3>Выбери оформление</h3><p>В библиотеке можно применить тему для оформления служебных блоков и посмотреть её в изолированном предпросмотре.</p></div></article><article class="sa-guide-card"><span class="sa-step">03</span><div><h3>Настрой Regex</h3><p>Выбери набор и нажми «Применить набор». Для отключения нажми «Отключить Sleepy Regex». Другие пользовательские правила сохраняются.</p></div></article><article class="sa-guide-card"><span class="sa-step">04</span><div><h3>Настрой Context Cleaner</h3><p>Во вкладке Context Cleaner можно включить или отключить очистку и выбрать, сколько последних сообщений оставлять без обработки.</p></div></article></div></section><footer class="sa-footer"><span>SLEEPY ARCHIVE · 1.2.1</span><span>Настройки сохраняются локально</span></footer></div>';
  document.body.appendChild(modal);
  previewFrame = modal.querySelector('#sa-preview-frame');
+ modal.querySelector('#sa-theme-color').addEventListener('change', renderLibrary);
+ modal.querySelector('#sa-theme-mode').addEventListener('change', renderLibrary);
+ modal.querySelector('#sa-theme-reset').addEventListener('click', () => {
+  modal.querySelector('#sa-theme-color').value = 'all';
+  modal.querySelector('#sa-theme-mode').value = 'all';
+  renderLibrary();
+ });
  modal.querySelector('.sa-close').addEventListener('click', closeModal);
  modal.querySelectorAll('[data-sa-tab]').forEach(button => button.addEventListener('click', () => setTab(button.dataset.saTab)));
  modal.querySelector('#sa-regex-enable').addEventListener('click', async () => {
