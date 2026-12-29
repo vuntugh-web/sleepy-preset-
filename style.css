@@ -72,3 +72,14 @@
 .sa-view[hidden]{display:none!important}
 @media(max-width:700px){.sa-dialog{width:97vw;max-width:97vw;max-height:95vh;border-radius:9px}.sa-shell{max-height:95vh}.sa-header{padding:14px}.sa-header h2{font-size:24px}.sa-dashboard{grid-template-columns:1fr;padding:9px 12px}.sa-info-card{padding:8px 10px}.sa-info-card small{display:none}.sa-tabs{padding-left:7px}.sa-tabs button{padding:10px 8px;font-size:9px}.sa-view{padding:13px 11px}.sa-library-layout{grid-template-columns:1fr;gap:14px}.sa-theme-list{max-height:none}.sa-preview iframe{height:245px}.sa-theme-card{grid-template-columns:39px minmax(0,1fr) auto;gap:6px;padding:7px}.sa-theme-card .sa-preview-btn{grid-column:3}.sa-theme-card .sa-apply{grid-column:3}.sa-bottom-actions{justify-content:stretch}.sa-bottom-actions button{flex:1}.sa-footer{padding:9px 12px}.sa-cleaner-setting{grid-template-columns:1fr 82px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* Theme library filters and color-group navigation */
+.sa-theme-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:end;gap:9px;margin:0 0 13px;padding:11px;border:1px solid #40334b;border-radius:9px;background:linear-gradient(135deg,#292231,#211b2a)}
+.sa-theme-filters label{display:flex;flex-direction:column;gap:5px;min-width:0}
+.sa-theme-filters label span{color:#bba8cc;font-size:9px;font-weight:700;letter-spacing:.08em}
+.sa-theme-filters select{width:100%;min-width:0;padding:8px 9px;border:1px solid #59476a;border-radius:6px;background:#1d1825;color:#eee4f5;font-size:10px}
+#sa-theme-reset{padding:8px 10px;border:1px solid #5b496b;border-radius:6px;background:#382d45;color:#e0d2ed;font-size:9px;font-weight:600;cursor:pointer}
+#sa-theme-reset:hover{border-color:#a084bf;background:#49385a}
+.sa-theme-group-title{position:sticky;top:0;z-index:1;margin:8px 0 2px;padding:7px 9px;border-left:2px solid #a98ac9;border-radius:0 5px 5px 0;background:#211b2a;color:#d8c5e8;font:600 11px Georgia,serif;letter-spacing:.04em}
+.sa-empty{padding:16px;color:#aa9bb5;font-size:11px;text-align:center}
+@media(max-width:700px){.sa-theme-filters{grid-template-columns:1fr 1fr}.sa-theme-filters #sa-theme-reset{grid-column:1/-1}}
